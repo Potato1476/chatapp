@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon index.js",
+    "bench:messages": "node scripts/benchmark-messages.js",
+    "backfill:ckey": "node scripts/backfill-conversationKey.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

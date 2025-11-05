@@ -27,7 +27,7 @@ export default function Chat() {
   }, []);
   useEffect(() => {
     if (currentUser) {
-      socket.current = io(host);
+      socket.current = io(host, { auth: { userId: currentUser._id } });
       socket.current.emit("add-user", currentUser._id);
     }
   }, [currentUser]);
