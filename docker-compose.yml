@@ -4,7 +4,64 @@ services:
     build: ./public
     ports:
       - 3000:3000
-  api:
-    build: ./server
+    depends_on:
+      - nginx
+
+  auth-service:
+    build: ./services/auth-service
     ports:
-      - 5000:5000
+      - 5001:5001
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/chatapp
+      - PORT=5001
+    depends_on:
+      - mongodb
+
+  user-service:
+    build: ./services/user-service
+    ports:
+      - 5002:5002
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/chatapp
+      - REDIS_URL=redis://redis:6379
+      - PORT=5002
+    depends_on:
+      - mongodb
+      - redis
+
+  chat-service:
+    build: ./services/chat-service
+    ports:
+      - 5003:5003
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017/chatapp
+      - REDIS_URL=redis://redis:6379
+      - PORT=5003
+      - SIO_MAX_DISCONNECT_MS=120000
+    depends_on:
+      - mongodb
+      - redis
+
+  nginx:
+    build: ./nginx
+    ports:
+      - 80:80
+    depends_on:
+      - auth-service
+      - user-service
+      - chat-service
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - 27017:27017
+    volumes:
+      - mongodb_data:/data/db
+
+  redis:
+    image: redis:latest
+    ports:
+      - 6379:6379
+
+volumes:
+  mongodb_data:
