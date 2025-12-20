@@ -5,6 +5,9 @@ const userRoutes = require("./routes/user");
 const app = express();
 require("dotenv").config();
 
+const RATE_WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000);
+const RATE_MAX = Number(process.env.RATE_LIMIT_MAX || 0); // 0 or negative disables rate limiting
+
 // Basic CORS
 app.use(cors());
 
@@ -23,6 +26,9 @@ app.use(express.json({ limit: "100kb" }));
 
 // Rate limiter
 function createRateLimiter({ windowMs, max }) {
+  if (!max || max <= 0) {
+    return (_req, _res, next) => next();
+  }
   const hits = new Map();
   return (req, res, next) => {
     const now = Date.now();
@@ -39,7 +45,7 @@ function createRateLimiter({ windowMs, max }) {
     next();
   };
 }
-const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120 });
+const apiLimiter = createRateLimiter({ windowMs: RATE_WINDOW_MS, max: RATE_MAX });
 app.use("/api", apiLimiter);
 
 mongoose

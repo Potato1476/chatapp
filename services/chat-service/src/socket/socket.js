@@ -1,6 +1,6 @@
 const socketio = require("socket.io");
 const mongoose = require("mongoose");
-const User = require("./models/userModel");
+const User = require("../models/userModel");
 
 function initSocket(server) {
   const io = socketio(server, {
